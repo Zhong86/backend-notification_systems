@@ -1,4 +1,5 @@
 # Project Structure
+```
 src/main/java
 └── com.example.notification
     ├── config
@@ -10,6 +11,7 @@ src/main/java
     ├── controller
     │   └── NotificationController.java
     └── NotificationApplication.java
+```
 
 ## Architecture
 
