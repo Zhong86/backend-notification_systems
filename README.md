@@ -1,18 +1,3 @@
-# Project Structure
-```
-src/main/java
-└── com.example.notification
-    ├── config
-    │   └── RabbitMQConfig.java
-    ├── producer
-    │   └── NotificationProducer.java
-    ├── consumer
-    │   └── NotificationConsumer.java
-    ├── controller
-    │   └── NotificationController.java
-    └── NotificationApplication.java
-```
-
 ## Architecture
 
 ```
