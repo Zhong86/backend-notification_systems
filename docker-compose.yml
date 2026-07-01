@@ -1,0 +1,21 @@
+version: "3.8"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: notification-rabbitmq
+    ports:
+      - "5672:5672"    # AMQP protocol port (app connects here)
+      - "15672:15672"  # Management UI (http://localhost:15672)
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notification
+    username: postgres      # or whatever role you set up locally
+    password: newpassword
+
+volumes:
+  rabbitmq_data:

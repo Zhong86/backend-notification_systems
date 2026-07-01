@@ -1,0 +1,81 @@
+# Project Structure
+src/main/java
+└── com.example.notification
+    ├── config
+    │   └── RabbitMQConfig.java
+    ├── producer
+    │   └── NotificationProducer.java
+    ├── consumer
+    │   └── NotificationConsumer.java
+    ├── controller
+    │   └── NotificationController.java
+    └── NotificationApplication.java
+
+## Architecture
+
+```
+[Producer Service]                    [Notification Service]
+  e.g. Task Manager API                  - Consumer/worker (RabbitMQ)
+        |                                - Template engine
+        | publishes event                - Channel adapters (email, in-app, ...)
+        v                                - Retry / DLQ handling
+   [RabbitMQ]  ------------------------>  - Delivery log (Postgres)
+                                          - (optional) API to fetch in-app notifications
+```
+
+Flow example: user registers in Task Manager → API publishes `user.registered` event → Notification Service consumes it → renders the "Welcome" template → sends via email provider → logs delivery status.
+
+## Services / processes
+
+| Service | Role | Needs a port? |
+|---|---|---|
+| `task-api` | Producer — existing REST API, publishes events | Yes |
+| `notification-worker` | Consumes queue, sends notifications | No — just listens |
+| `notification-api` | (optional) lets frontend fetch in-app notifications, manage preferences | Yes |
+| `rabbitmq` | Message broker (infra) | Yes (management UI) |
+| `postgres` | Notification service's own DB | Yes |
+
+## Tech stack
+
+- Queue: RabbitMQ
+- DB: Postgres
+- Email provider: Mailtrap (sandbox) or SendGrid free tier
+- Local orchestration: Docker Compose
+- Language/framework: same as existing REST projects, for consistency
+
+## Build plan
+
+### Phase 1 — Plumbing
+- [ x ] RabbitMQ running via Docker Compose
+- [ x ] Minimal producer script publishing a test event (e.g. `user.registered`)
+- [ x ] Minimal consumer that logs received messages
+
+### Phase 2 — Real consumer
+- [ ] `notification_templates` table + seed data (welcome email, password reset)
+- [ ] Consumer: lookup template by event type → render → send via email provider → write to `notification_log`
+
+### Phase 3 — Reliability
+- [ ] Retry with backoff on failed sends
+- [ ] Idempotency check via event id before resending
+- [ ] Dead-letter queue for messages that exceed retry limit
+
+### Phase 4 — Real producer integration
+- [ ] Connect an existing project (e.g. Task Manager) as the real event producer
+- [ ] Implement the outbox pattern: write event to `outbox_events` in the same transaction as the business data, poll and publish separately
+
+### Phase 5 — Polish
+- [ ] `notification_preferences` — users can opt out per event type/channel
+- [ ] Second channel (in-app feed, and/or SMS via Twilio sandbox)
+- [ ] Basic observability: sent/failed counts, queue depth
+- [ ] Unit testing
+
+## Notes
+RabbitMQ uses Exchange, Queue, and Binding. 
+- Exchange: mail sorting. Producers never send directly to queue, use exchange.
+- Queue: mailbox where messages are until consumer reads.
+- Binding: rule connecting exchange to a queue ("route messages matching X to mailbox Y).
+
+TopicExchange allows routing by pattern. Ex: user.* or task.*
+Queue declares a queue based on 1st param, 2nd param is durable flag; queue survives a RabbitMQ restart. 
+Binding connects TopicExchange & Queue. 
+rabbitTemplate.convertAndSend triggers the exchange then matches the binding & queue. When a queue is created, @RabbitListener listens and sends it to Consumer
