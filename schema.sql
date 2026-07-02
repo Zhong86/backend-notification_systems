@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS notification_log (
     user_id         BIGINT        NOT NULL,
     channel         VARCHAR(20)   NOT NULL,
     status          VARCHAR(20)   NOT NULL DEFAULT 'PENDING',
-    payload         JSONB,
+    payload         TEXT,
     error_message   TEXT,
     attempts        INTEGER       NOT NULL DEFAULT 0,
     sent_at         TIMESTAMPTZ,
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS outbox_events (
     id              BIGSERIAL PRIMARY KEY,
     aggregate_id    VARCHAR(100)  NOT NULL,        -- e.g. the task/user id the event is about
     event_type      VARCHAR(100)  NOT NULL,
-    payload         JSONB         NOT NULL,
+    payload         TEXT         NOT NULL,
     published       BOOLEAN       NOT NULL DEFAULT FALSE,
     created_at      TIMESTAMPTZ   NOT NULL DEFAULT now()
 );
@@ -76,11 +76,3 @@ CREATE INDEX IF NOT EXISTS idx_outbox_published ON outbox_events (published);
 CREATE INDEX IF NOT EXISTS idx_outbox_created_at ON outbox_events (created_at);
 
 COMMIT;
-
--- =========================================================
--- Optional seed data (Phase 2)
--- =========================================================
--- INSERT INTO notification_templates (event_type, channel, subject, body_template) VALUES
--- ('user.registered', 'email', 'Welcome to TaskManager!', 'Hi {{name}}, welcome aboard!'),
--- ('task.due_soon',  'email', 'Task due soon', 'Your task "{{title}}" is due on {{due_date}}.'),
--- ('user.registered', 'in_app', NULL, 'Welcome, {{name}}!');

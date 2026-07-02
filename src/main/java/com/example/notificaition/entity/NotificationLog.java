@@ -20,7 +20,7 @@ public class NotificationLog {
   private String eventType; 
   private Long userId; 
   private String channel; 
-  private String subject; 
+  private String status;
 
   @Column(columnDefinition = "TEXT")
   private String payload;
@@ -31,6 +31,8 @@ public class NotificationLog {
   private Integer attempts = 0; 
   private LocalDateTime sentAt; 
   private LocalDateTime createdAt = LocalDateTime.now();
+
+
   public Long getId() {
     return id;
   }
@@ -54,12 +56,6 @@ public class NotificationLog {
   }
   public void setChannel(String channel) {
     this.channel = channel;
-  }
-  public String getSubject() {
-    return subject;
-  }
-  public void setSubject(String subject) {
-    this.subject = subject;
   }
   public String getPayload() {
     return payload;
@@ -90,5 +86,11 @@ public class NotificationLog {
   }
   public void setCreatedAt(LocalDateTime createdAt) {
     this.createdAt = createdAt;
+  }
+  public String getStatus() {
+    return status;
+  }
+  public void setStatus(String status) {
+    this.status = status;
   }
 }

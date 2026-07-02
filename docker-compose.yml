@@ -12,10 +12,5 @@ services:
       RABBITMQ_DEFAULT_PASS: guest
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
-  datasource:
-    url: jdbc:postgresql://localhost:5432/notification
-    username: postgres      # or whatever role you set up locally
-    password: newpassword
-
 volumes:
   rabbitmq_data:

@@ -1,5 +1,7 @@
 package com.example.notificaition.controller;
 
+import java.util.Map;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -19,7 +21,11 @@ public class NotificationController {
   
   @PostMapping("/publish")
   public String publish(@RequestParam(defaultValue = "user.registered") String event) {
-    producer.publish(event);
+    producer.publish(event, Map.of(
+      "userId", "1", 
+      "email", "test@example.com", 
+      "name", "Jonathan"
+    ));
     return "Published event: " + event;
   }
 }

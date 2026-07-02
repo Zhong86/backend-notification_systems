@@ -38,8 +38,8 @@ Flow example: user registers in Task Manager → API publishes `user.registered`
 - [ x ] Minimal consumer that logs received messages
 
 ### Phase 2 — Real consumer
-- [ ] `notification_templates` table + seed data (welcome email, password reset)
-- [ ] Consumer: lookup template by event type → render → send via email provider → write to `notification_log`
+- [ x ] `notification_templates` table + seed data (welcome email, password reset)
+- [ x ] Consumer: lookup template by event type → render → send via email provider → write to `notification_log`
 
 ### Phase 3 — Reliability
 - [ ] Retry with backoff on failed sends
@@ -65,4 +65,6 @@ RabbitMQ uses Exchange, Queue, and Binding.
 TopicExchange allows routing by pattern. Ex: user.* or task.*
 Queue declares a queue based on 1st param, 2nd param is durable flag; queue survives a RabbitMQ restart. 
 Binding connects TopicExchange & Queue. 
-rabbitTemplate.convertAndSend triggers the exchange then matches the binding & queue. When a queue is created, @RabbitListener listens and sends it to Consumer
+rabbitTemplate.convertAndSend() triggers the exchange then matches the binding & queue. When a queue is created, @RabbitListener listens and sends it to Consumer
+
+Consumer will save logs in db and send email. 
