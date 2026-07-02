@@ -34,9 +34,16 @@ public class NotificationConsumer {
 
     try {
       Map<String, Object> event = objectMapper.readValue(message, Map.class);
+      String eventId = (String) event.get("eventId");
       String eventType = (String) event.get("eventType");
       Map<String, String> data = (Map<String, String>) event.get("data");
-      
+ 
+      if (logRepository.existsByEventIdAndStatus(eventId, "SENT")) {
+        System.out.println("Duplicate event, skipping: " + eventId);
+        return;
+      }
+
+      log.setEventId(eventId);
       log.setEventType(eventType);
       log.setUserId(Long.valueOf(data.get("userId")));
       log.setPayload(message);

@@ -42,9 +42,9 @@ Flow example: user registers in Task Manager → API publishes `user.registered`
 - [ x ] Consumer: lookup template by event type → render → send via email provider → write to `notification_log`
 
 ### Phase 3 — Reliability
-- [ ] Retry with backoff on failed sends
-- [ ] Idempotency check via event id before resending
-- [ ] Dead-letter queue for messages that exceed retry limit
+- [ x ] Retry with backoff on failed sends
+- [ x ] Idempotency check via event id before resending
+- [ x ] Dead-letter queue for messages that exceed retry limit
 
 ### Phase 4 — Real producer integration
 - [ ] Connect an existing project (e.g. Task Manager) as the real event producer
@@ -57,14 +57,30 @@ Flow example: user registers in Task Manager → API publishes `user.registered`
 - [ ] Unit testing
 
 ## Notes
+#### Core Concepts
 RabbitMQ uses Exchange, Queue, and Binding. 
 - Exchange: mail sorting. Producers never send directly to queue, use exchange.
 - Queue: mailbox where messages are until consumer reads.
 - Binding: rule connecting exchange to a queue ("route messages matching X to mailbox Y).
+- Producer: Sends queue
+- Consumer: Uses and consumes queue
 
+#### Flow
 TopicExchange allows routing by pattern. Ex: user.* or task.*
 Queue declares a queue based on 1st param, 2nd param is durable flag; queue survives a RabbitMQ restart. 
 Binding connects TopicExchange & Queue. 
 rabbitTemplate.convertAndSend() triggers the exchange then matches the binding & queue. When a queue is created, @RabbitListener listens and sends it to Consumer
-
 Consumer will save logs in db and send email. 
+
+#### Reliability
+Retry with backoff -> Springboot retries based on interval (does not requeue RabbitMQ)
+If fail past 3 times, it requeues back to RabbitMQ.
+Idempotency -> Does not repeat events if already successfully processed - based on event ID. 
+Dead Letter Queue -> Main queue is configured with special argument - x-dead-letter-exchange - pointing at seperate exchange. 
+When retry attemps are out, Spring's defaut recoverer is RejectAndDontRequeueRecoverer. RabbitMQ reroutes the queue to that exchange instead of looping back.
+
+RabbitMQConfig has x-dead-letter-exchange/routing-key when it fails. RabbitMQ will trigger dead-lettering for these conditions: 
+- Message is rejected with requeue=false
+- Message TTL expires
+- Queue length limit exceeded and message is dropped
+- Queue itself is deleted

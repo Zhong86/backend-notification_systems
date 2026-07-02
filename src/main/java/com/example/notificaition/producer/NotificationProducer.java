@@ -24,8 +24,9 @@ public class NotificationProducer {
     this.rabbitTemplate = rabbitTemplate;
   }
   
-  public void publish(String eventType, Map<String, String>data) {
+  public void publish(String eventType, Map<String, String>data) throws Exception {
     Map<String, Object> event = Map.of(
+      "eventId", java.util.UUID.randomUUID().toString(),
       "eventType", eventType, 
       "data", data
     );

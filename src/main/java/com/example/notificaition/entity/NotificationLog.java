@@ -12,11 +12,12 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "notification_log")
 public class NotificationLog {
-  
+
   @Id 
   @GeneratedValue(strategy =  GenerationType.IDENTITY)
   private Long id; 
 
+  private String eventId;
   private String eventType; 
   private Long userId; 
   private String channel; 
@@ -32,6 +33,12 @@ public class NotificationLog {
   private LocalDateTime sentAt; 
   private LocalDateTime createdAt = LocalDateTime.now();
 
+  public String getEventId() {
+    return eventId;
+  }
+  public void setEventId(String eventId) {
+    this.eventId = eventId;
+  }
 
   public Long getId() {
     return id;
