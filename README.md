@@ -101,3 +101,5 @@ Handling send/not send notif based on notification_preferences
 Observability to see logs using management starter-actuator -> count of sent/failed/skipped. 
 
 #### Tests
+Unit tests run classes with no connection to external tools: DB or RabbitMQ. Need to determine branches from if statements. Test functions that has if statements. 
+Created for TemplateRenderer, NotificationConsumer. 
