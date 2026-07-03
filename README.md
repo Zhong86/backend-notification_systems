@@ -89,7 +89,7 @@ RabbitMQConfig has x-dead-letter-exchange/routing-key when it fails. RabbitMQ wi
 Todo API is the one calling the notification. 
 If RabbitMQ was done in Todo, operations of saving todo to DB and published events can be out of sync. 
 Uses Outbox pattern -> never publish directly. 
-1. Write event as row in the todo's database. 
+1. Write event as row in the todo's (outbox_events) database. 
 2. Seperate bg process reads unpublished rows and forwards to RabbitMQ.
 Since outbox is saved in todo's db, they are now atomic - either both rows gets written or none. 
 RabbitMQ is NOT dependent on server, so sending through Todo can trigger the listener in Notification.
