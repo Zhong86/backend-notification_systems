@@ -51,10 +51,12 @@ Flow example: user registers in Task Manager → API publishes `user.registered`
 - [ x ] Implement the outbox pattern: write event to `outbox_events` in the same transaction as the business data, poll and publish separately
 
 ### Phase 5 — Polish
-- [ ] `notification_preferences` — users can opt out per event type/channel
-- [ ] Second channel (in-app feed, and/or SMS via Twilio sandbox)
-- [ ] Basic observability: sent/failed counts, queue depth
-- [ ] Unit testing
+- [ x ] `notification_preferences` — users can opt out per event type/channel
+- [ x ] Basic observability: sent/failed counts, queue depth
+
+### Phase 6 — Tests
+- [ ] Unit tests
+- [ ] Integration tests
 
 ## Notes
 #### Core Concepts
@@ -93,3 +95,9 @@ Uses Outbox pattern -> never publish directly.
 2. Seperate bg process reads unpublished rows and forwards to RabbitMQ.
 Since outbox is saved in todo's db, they are now atomic - either both rows gets written or none. 
 RabbitMQ is NOT dependent on server, so sending through Todo can trigger the listener in Notification.
+
+#### Polish
+Handling send/not send notif based on notification_preferences
+Observability to see logs using management starter-actuator -> count of sent/failed/skipped. 
+
+#### Tests
