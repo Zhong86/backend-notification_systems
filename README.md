@@ -47,8 +47,8 @@ Flow example: user registers in Task Manager → API publishes `user.registered`
 - [ x ] Dead-letter queue for messages that exceed retry limit
 
 ### Phase 4 — Real producer integration
-- [ ] Connect an existing project (e.g. Task Manager) as the real event producer
-- [ ] Implement the outbox pattern: write event to `outbox_events` in the same transaction as the business data, poll and publish separately
+- [ x ] Connect an existing project (e.g. Task Manager) as the real event producer
+- [ x ] Implement the outbox pattern: write event to `outbox_events` in the same transaction as the business data, poll and publish separately
 
 ### Phase 5 — Polish
 - [ ] `notification_preferences` — users can opt out per event type/channel
@@ -84,3 +84,12 @@ RabbitMQConfig has x-dead-letter-exchange/routing-key when it fails. RabbitMQ wi
 - Message TTL expires
 - Queue length limit exceeded and message is dropped
 - Queue itself is deleted
+
+#### Real Producer
+Todo API is the one calling the notification. 
+If RabbitMQ was done in Todo, operations of saving todo to DB and published events can be out of sync. 
+Uses Outbox pattern -> never publish directly. 
+1. Write event as row in the todo's database. 
+2. Seperate bg process reads unpublished rows and forwards to RabbitMQ.
+Since outbox is saved in todo's db, they are now atomic - either both rows gets written or none. 
+RabbitMQ is NOT dependent on server, so sending through Todo can trigger the listener in Notification.

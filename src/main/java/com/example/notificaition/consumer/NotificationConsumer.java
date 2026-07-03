@@ -45,7 +45,9 @@ public class NotificationConsumer {
 
       log.setEventId(eventId);
       log.setEventType(eventType);
-      log.setUserId(Long.valueOf(data.get("userId")));
+      if (data.get("userId") != null) {
+        log.setUserId(Long.valueOf(data.get("userId")));
+      }
       log.setPayload(message);
 
       Optional<NotificationTemplate> templateOpt = templateRepository.findByEventTypeAndChannel(eventType, "email");
@@ -64,7 +66,7 @@ public class NotificationConsumer {
       String renderedBody = templateRenderer.render(template.getBodyTemplate(), data); 
 
       emailService.sendEmail(data.get("email"), renderedSubject, renderedBody);
-  
+
       log.setStatus("SENT");
       log.setSentAt(LocalDateTime.now());
       log.setAttempts(1);
