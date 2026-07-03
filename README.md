@@ -55,8 +55,8 @@ Flow example: user registers in Task Manager → API publishes `user.registered`
 - [ x ] Basic observability: sent/failed counts, queue depth
 
 ### Phase 6 — Tests
-- [ ] Unit tests
-- [ ] Integration tests
+- [ x ] TemplateRendererTest
+- [ x ] NotificationConsumerTest
 
 ## Notes
 #### Core Concepts
@@ -102,4 +102,8 @@ Observability to see logs using management starter-actuator -> count of sent/fai
 
 #### Tests
 Unit tests run classes with no connection to external tools: DB or RabbitMQ. Need to determine branches from if statements. Test functions that has if statements. 
-Created for TemplateRenderer, NotificationConsumer. 
+If it's a process (not standalone like TemplateRenderer), use: 
+Mockito -> @Mock, ArgumentCaptor, when(), verify(), assertEquals().
+- when() used to mimic a repo/service call
+- verify() used to check if a service is ran in the func (in this case consume())
+- assertEquals() checks the intended output with the actual output from test
